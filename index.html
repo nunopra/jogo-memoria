@@ -15,6 +15,10 @@
       --muted:  #7060aa;
       --cover:  #3d2f80;
       --cover2: #5444a8;
+      --alice:  #d63f8c;
+      --alice2: #f472b6;
+      --franc:  #1d6fb5;
+      --franc2: #3b9edd;
       --match:  #d4f0e2;
       --matchB: #4dba7a;
       --sh:     rgba(60,40,120,0.18);
@@ -31,10 +35,98 @@
       padding: 1.5rem 1rem 3rem;
     }
 
-    header { text-align: center; margin-bottom: 1.25rem; }
+    /* ── Shared ── */
+    .screen { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; }
+    .screen.hidden { display: none; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.45);
+      border: none;
+      border-radius: 2rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink);
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.7); }
+
+    /* ── Player selection ── */
+    #screenPlayer header { text-align: center; margin-bottom: 1.5rem; }
     .icon  { font-size: 2.75rem; display: block; margin-bottom: 0.2rem; }
     h1     { font-size: 1.75rem; font-weight: 900; }
     .sub   { color: var(--muted); font-size: 0.85rem; font-weight: 600; margin-top: 0.15rem; }
+
+    .players {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .player-btn {
+      background: rgba(255,255,255,0.6);
+      border: 2.5px solid rgba(255,255,255,0.8);
+      border-radius: 1.25rem;
+      padding: 1.4rem 0.5rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: 'Nunito', sans-serif;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .player-btn:active { transform: scale(0.95); }
+
+    .player-btn.alice:hover  { background: rgba(214,63,140,0.1); border-color: var(--alice); }
+    .player-btn.franc:hover  { background: rgba(29,111,181,0.1); border-color: var(--franc); }
+
+    .player-emoji { font-size: 2.75rem; line-height: 1; }
+    .player-name  { font-size: 1.2rem; font-weight: 900; color: var(--ink); }
+    .player-age   { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+
+    .btn-records {
+      background: transparent;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0.5rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-records:hover { color: var(--ink); }
+
+    /* ── Game screen ── */
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .player-badge .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .dot.alice { background: var(--alice); }
+    .dot.franc { background: var(--franc); }
 
     .tabs {
       display: flex;
@@ -42,34 +134,34 @@
       border-radius: 2rem;
       padding: 0.2rem;
       gap: 0.2rem;
-      margin-bottom: 1.1rem;
+      margin-bottom: 1rem;
+      width: 100%;
     }
 
     .tab {
-      padding: 0.5rem 1.2rem;
+      flex: 1;
+      padding: 0.5rem 0.5rem;
       border-radius: 2rem;
       border: none;
       background: transparent;
       font-family: 'Nunito', sans-serif;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: var(--muted);
       cursor: pointer;
       transition: background 0.15s, color 0.15s;
       -webkit-tap-highlight-color: transparent;
     }
-
     .tab.active { background: var(--cover); color: #fff; }
 
     .stats {
       display: flex;
-      gap: 1.5rem;
+      gap: 1.25rem;
       margin-bottom: 1rem;
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--muted);
     }
-
     .stats strong { color: var(--ink); font-size: 1rem; }
 
     .grid {
@@ -77,7 +169,6 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
       width: 100%;
-      max-width: 340px;
     }
 
     .card {
@@ -127,38 +218,116 @@
       box-shadow: 0 0 0 2.5px var(--matchB), 0 3px 8px var(--sh);
     }
 
+    /* ── Win ── */
     .win {
       display: none;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      animation: pop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+      width: 100%;
     }
-    .win.show { display: flex; }
+    .win.show { display: flex; animation: pop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
 
     @keyframes pop {
       from { opacity: 0; transform: scale(0.6); }
       to   { opacity: 1; transform: scale(1); }
     }
 
-    .win-emoji { font-size: 4.5rem; margin-bottom: 0.5rem; }
-    .win-title { font-size: 2rem; font-weight: 900; margin-bottom: 0.3rem; }
-    .win-sub   { color: var(--muted); font-weight: 700; font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .win-emoji { font-size: 4rem; margin-bottom: 0.4rem; }
+    .win-title { font-size: 1.9rem; font-weight: 900; margin-bottom: 0.3rem; }
+    .win-stats { color: var(--muted); font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .win-record {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #b45309;
+      background: rgba(251,191,36,0.2);
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      margin-bottom: 1.25rem;
+    }
+    .win-record.hidden { display: none; }
 
-    .btn-again {
-      padding: 0.8rem 2.25rem;
+    .win-btns { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; max-width: 240px; }
+
+    .btn-primary {
+      padding: 0.8rem;
       background: var(--cover);
       color: #fff;
       border: none;
       border-radius: 2rem;
       font-family: 'Nunito', sans-serif;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
     }
-    .btn-again:hover  { background: var(--cover2); }
-    .btn-again:active { transform: scale(0.96); }
+    .btn-primary:hover  { background: var(--cover2); }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .btn-secondary {
+      padding: 0.75rem;
+      background: rgba(255,255,255,0.55);
+      color: var(--ink);
+      border: none;
+      border-radius: 2rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.8); }
+
+    /* ── Records screen ── */
+    .records-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      margin-bottom: 1.25rem;
+    }
+
+    .records-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      width: 100%;
+      margin-bottom: 1.25rem;
+    }
+
+    .record-card {
+      background: rgba(255,255,255,0.6);
+      border-radius: 1rem;
+      padding: 1rem;
+    }
+
+    .record-player {
+      font-size: 1rem;
+      font-weight: 900;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .record-row {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .record-val {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .record-none {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+    }
 
     @media (max-width: 340px) {
       .grid { gap: 7px; }
@@ -173,49 +342,145 @@
 </head>
 <body>
 
-<header>
-  <span class="icon">🧠</span>
-  <h1>Jogo da Memória</h1>
-  <p class="sub">Encontra todos os pares!</p>
-</header>
+<!-- ── Ecrã 1: Escolher jogador ── -->
+<div class="screen" id="screenPlayer">
+  <header>
+    <span class="icon">🧠</span>
+    <h1>Jogo da Memória</h1>
+    <p class="sub">Quem está a jogar?</p>
+  </header>
 
-<div class="tabs">
-  <button class="tab active" id="tabEasy" onclick="setDiff('easy')">🌟 Fácil — 6 pares</button>
-  <button class="tab" id="tabHard" onclick="setDiff('hard')">🔥 Difícil — 8 pares</button>
+  <div class="players">
+    <button class="player-btn alice" onclick="setPlayer('Alice')">
+      <span class="player-emoji">🌸</span>
+      <span class="player-name">Alice</span>
+      <span class="player-age">4 anos</span>
+    </button>
+    <button class="player-btn franc" onclick="setPlayer('Francisco')">
+      <span class="player-emoji">🚀</span>
+      <span class="player-name">Francisco</span>
+      <span class="player-age">6 anos</span>
+    </button>
+  </div>
+
+  <button class="btn-records" onclick="showScreen('records')">🏆 Ver recordes</button>
 </div>
 
-<div class="stats">
-  <div>Jogadas: <strong id="movesEl">0</strong></div>
-  <div>Pares: <strong id="pairsEl">0</strong>/<strong id="totalEl">6</strong></div>
-  <div>⏱ <strong id="timerEl">0:00</strong></div>
+<!-- ── Ecrã 2: Jogo ── -->
+<div class="screen hidden" id="screenGame">
+
+  <div class="top-bar">
+    <div class="player-badge">
+      <div class="dot" id="playerDot"></div>
+      <span id="playerLabel"></span>
+    </div>
+    <button class="btn-ghost" onclick="showScreen('records')">🏆 Recordes</button>
+    <button class="btn-ghost" onclick="showScreen('player')">← Sair</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab" id="tabEasy" onclick="setDiff('easy')">🌟 Fácil — 6 pares</button>
+    <button class="tab" id="tabHard" onclick="setDiff('hard')">🔥 Difícil — 8 pares</button>
+  </div>
+
+  <div class="stats">
+    <div>Jogadas: <strong id="movesEl">0</strong></div>
+    <div>Pares: <strong id="pairsEl">0</strong>/<strong id="totalEl">6</strong></div>
+    <div>⏱ <strong id="timerEl">0:00</strong></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="win" id="win">
+    <div class="win-emoji">🎉</div>
+    <div class="win-title">Muito bem!</div>
+    <div class="win-stats" id="winStats"></div>
+    <div class="win-record" id="winRecord">🏆 Novo recorde!</div>
+    <div class="win-btns">
+      <button class="btn-primary" onclick="startGame()">↺ Jogar de novo</button>
+      <button class="btn-secondary" onclick="showScreen('player')">← Mudar jogador</button>
+    </div>
+  </div>
+
 </div>
 
-<div class="grid" id="grid"></div>
+<!-- ── Ecrã 3: Recordes ── -->
+<div class="screen hidden" id="screenRecords">
+  <div class="top-bar">
+    <span class="records-title">🏆 Recordes</span>
+    <button class="btn-ghost" id="btnRecordsBack" onclick="showScreen('player')">← Voltar</button>
+  </div>
 
-<div class="win" id="win">
-  <div class="win-emoji">🎉</div>
-  <div class="win-title">Muito bem!</div>
-  <div class="win-sub" id="winSub"></div>
-  <button class="btn-again" onclick="startGame()">↺ Jogar de novo</button>
+  <div class="records-grid" id="recordsGrid"></div>
 </div>
 
 <script>
-const POOL = ['🐶','🐱','🐰','🦊','🐻','🐼','🐯','🦁','🐸','🐵','🦋','🐢','🦄','🐬','🦕','🐙'];
-const CFG  = { easy: 6, hard: 8 };
+const POOL    = ['🐶','🐱','🐰','🦊','🐻','🐼','🐯','🦁','🐸','🐵','🦋','🐢','🦄','🐬','🦕','🐙'];
+const CFG     = { easy: 6, hard: 8 };
+const PLAYERS = [
+  { name: 'Alice',     emoji: '🌸', cls: 'alice', defaultDiff: 'easy' },
+  { name: 'Francisco', emoji: '🚀', cls: 'franc', defaultDiff: 'hard' }
+];
 
-let diff='easy', state, first, second, locked, moves, matched, sec, timer;
+let player = null;
+let diff   = 'easy';
+let state, first, second, locked, moves, matched, sec, timer;
 
-const grid    = document.getElementById('grid');
-const movesEl = document.getElementById('movesEl');
-const pairsEl = document.getElementById('pairsEl');
-const totalEl = document.getElementById('totalEl');
-const timerEl = document.getElementById('timerEl');
-const winEl   = document.getElementById('win');
-const winSub  = document.getElementById('winSub');
+/* ── localStorage helpers ── */
+function loadRecords() {
+  try { return JSON.parse(localStorage.getItem('memoria_records') || '{}'); } catch { return {}; }
+}
 
+function getRecord(name, d) {
+  return loadRecords()[name]?.[d] || null;
+}
+
+function saveRecord(name, d, m, t) {
+  const rec  = loadRecords();
+  if (!rec[name]) rec[name] = {};
+  const prev = rec[name][d];
+  const isNew = !prev || m < prev.moves || (m === prev.moves && t < prev.time);
+  if (isNew) {
+    rec[name][d] = { moves: m, time: t };
+    try { localStorage.setItem('memoria_records', JSON.stringify(rec)); } catch {}
+  }
+  return isNew;
+}
+
+/* ── Navigation ── */
+function showScreen(id) {
+  ['screenPlayer','screenGame','screenRecords'].forEach(s =>
+    document.getElementById(s).classList.toggle('hidden', s !== 'screen' + cap(id))
+  );
+  if (id === 'records') renderRecords();
+}
+
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* ── Player selection ── */
+function setPlayer(name) {
+  player = PLAYERS.find(p => p.name === name);
+  diff   = player.defaultDiff;
+
+  document.getElementById('playerLabel').textContent = player.emoji + ' ' + player.name;
+  document.getElementById('playerDot').className     = 'dot ' + player.cls;
+
+  showScreen('game');
+  setDiff(diff);
+}
+
+/* ── Difficulty ── */
+function setDiff(d) {
+  diff = d;
+  document.getElementById('tabEasy').classList.toggle('active', d === 'easy');
+  document.getElementById('tabHard').classList.toggle('active', d === 'hard');
+  startGame();
+}
+
+/* ── Game ── */
 function shuffle(a) {
   const b = [...a];
-  for (let i=b.length-1; i>0; i--) {
+  for (let i = b.length-1; i > 0; i--) {
     const j = Math.floor(Math.random()*(i+1));
     [b[i],b[j]] = [b[j],b[i]];
   }
@@ -224,13 +489,6 @@ function shuffle(a) {
 
 function fmt(s) { return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
 
-function setDiff(d) {
-  diff = d;
-  document.getElementById('tabEasy').classList.toggle('active', d==='easy');
-  document.getElementById('tabHard').classList.toggle('active', d==='hard');
-  startGame();
-}
-
 function startGame() {
   clearInterval(timer);
   const pairs = CFG[diff];
@@ -238,18 +496,21 @@ function startGame() {
   state = shuffle([...emojis,...emojis]).map((e,i) => ({id:i, e, flipped:false, matched:false}));
 
   first=null; second=null; locked=false; moves=0; matched=0; sec=0;
-  movesEl.textContent = 0;
-  pairsEl.textContent = 0;
-  totalEl.textContent = pairs;
-  timerEl.textContent = '0:00';
+  document.getElementById('movesEl').textContent = 0;
+  document.getElementById('pairsEl').textContent = 0;
+  document.getElementById('totalEl').textContent = pairs;
+  document.getElementById('timerEl').textContent = '0:00';
 
-  winEl.classList.remove('show');
-  grid.style.display = 'grid';
+  document.getElementById('win').classList.remove('show');
+  document.getElementById('grid').style.display = 'grid';
   renderGrid();
-  timer = setInterval(() => timerEl.textContent = fmt(++sec), 1000);
+  timer = setInterval(() => {
+    document.getElementById('timerEl').textContent = fmt(++sec);
+  }, 1000);
 }
 
 function renderGrid() {
+  const grid = document.getElementById('grid');
   grid.innerHTML = '';
   state.forEach(c => {
     const el = document.createElement('div');
@@ -270,28 +531,31 @@ function flip(id) {
   if (c.flipped || c.matched) return;
 
   c.flipped = true;
-  grid.querySelector(`[data-id="${id}"]`).classList.add('flipped');
+  document.querySelector(`[data-id="${id}"]`).classList.add('flipped');
 
-  if (!first) { first=c; return; }
+  if (!first) { first = c; return; }
 
-  second=c; locked=true; moves++;
-  movesEl.textContent = moves;
+  second = c; locked = true; moves++;
+  document.getElementById('movesEl').textContent = moves;
 
   if (first.e === second.e) {
     setTimeout(() => {
       [first,second].forEach(x => {
         x.matched = true;
-        grid.querySelector(`[data-id="${x.id}"]`).classList.add('matched');
+        document.querySelector(`[data-id="${x.id}"]`).classList.add('matched');
       });
-      matched++; pairsEl.textContent = matched;
-      first=null; second=null; locked=false;
+      matched++;
+      document.getElementById('pairsEl').textContent = matched;
+      first = null; second = null; locked = false;
 
       if (matched === CFG[diff]) {
         clearInterval(timer);
         setTimeout(() => {
-          grid.style.display = 'none';
-          winSub.textContent = `${moves} jogadas · ${fmt(sec)}`;
-          winEl.classList.add('show');
+          const isNew = saveRecord(player.name, diff, moves, sec);
+          document.getElementById('grid').style.display = 'none';
+          document.getElementById('winStats').textContent = `${moves} jogadas · ${fmt(sec)}`;
+          document.getElementById('winRecord').classList.toggle('hidden', !isNew);
+          document.getElementById('win').classList.add('show');
         }, 600);
       }
     }, 450);
@@ -299,14 +563,43 @@ function flip(id) {
     setTimeout(() => {
       [first,second].forEach(x => {
         x.flipped = false;
-        grid.querySelector(`[data-id="${x.id}"]`).classList.remove('flipped');
+        document.querySelector(`[data-id="${x.id}"]`).classList.remove('flipped');
       });
-      first=null; second=null; locked=false;
+      first = null; second = null; locked = false;
     }, 950);
   }
 }
 
-startGame();
+/* ── Records screen ── */
+function renderRecords() {
+  const grid = document.getElementById('recordsGrid');
+  grid.innerHTML = '';
+
+  PLAYERS.forEach(p => {
+    const easy = getRecord(p.name, 'easy');
+    const hard = getRecord(p.name, 'hard');
+
+    grid.innerHTML += `
+      <div class="record-card">
+        <div class="record-player">${p.emoji} ${p.name}</div>
+        <div class="record-row">🌟 Fácil</div>
+        <div class="${easy ? 'record-val' : 'record-none'}">
+          ${easy ? `${easy.moves} jog. · ${fmt(easy.time)}` : 'Ainda sem recorde'}
+        </div>
+        <div class="record-row" style="margin-top:0.5rem">🔥 Difícil</div>
+        <div class="${hard ? 'record-val' : 'record-none'}">
+          ${hard ? `${hard.moves} jog. · ${fmt(hard.time)}` : 'Ainda sem recorde'}
+        </div>
+      </div>`;
+  });
+
+  // Update back button: if coming from game, go back to game
+  document.getElementById('btnRecordsBack').onclick =
+    player ? () => showScreen('game') : () => showScreen('player');
+}
+
+/* Start on player selection */
+showScreen('player');
 </script>
 </body>
 </html>
